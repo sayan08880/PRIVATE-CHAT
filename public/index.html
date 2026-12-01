@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>PRIVATE CHAT</title>
+<link rel="icon" type="image/png" href="lock.png">
+
+<style>
+:root {
+  --bg: #020806;
+  --glass: rgba(0, 25, 15, 0.55);
+  --glass-border: rgba(0, 255, 140, 0.22);
+  --accent: #00ff9d;
+  --accent-2: #00cc7a;
+  --accent-dim: rgba(0, 255, 157, 0.15);
+  --danger: #ff4d6d;
+  --warn: #ffd166;
+  --text: #e0fff0;
+  --text-dim: #7aab95;
+  --radius: 20px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { width: 100%; height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(0, 255, 157, 0.12), transparent 50%),
+    radial-gradient(ellipse 70% 40% at 90% 100%, rgba(0, 180, 100, 0.15), transparent 50%),
+    linear-gradient(160deg, #010503 0%, #021a10 40%, #000 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 12px;
+  position: relative;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.4;
+  z-index: 0;
+  pointer-events: none;
+  animation: float 20s ease-in-out infinite;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #00ff9d 0%, transparent 70%);
+  top: -180px; left: -120px;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #00aa66 0%, transparent 70%);
+  bottom: -150px; right: -100px;
+  animation-delay: -10s;
+}
+.orb-3 {
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, #00ffcc 0%, transparent 70%);
+  top: 45%; left: 60%;
+  opacity: 0.25;
+  animation-delay: -5s;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(40px,-30px) scale(1.08); }
+  66% { transform: translate(-30px,40px) scale(0.94); }
+}
+
+.box {
+  position: relative;
+  z-index: 1;
+  width: min(96vw, 960px);
+  height: min(92vh, 900px);
+  height: min(92dvh, 900px);
+  background: linear-gradient(145deg, rgba(0, 40, 25, 0.65), rgba(0, 20, 12, 0.7));
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  padding: 22px;
+  border-radius: var(--radius);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(0, 255, 157, 0.12),
+    0 0 60px rgba(0, 255, 157, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 255, 157, 0.45), transparent 40%, transparent 60%, rgba(0, 200, 120, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+h2 {
+  margin: 0;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  text-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+}
+
+.joined-badge {
+  display: none;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(0, 255, 157, 0.15);
+  color: var(--accent);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 255, 157, 0.35);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+input, button {
+  padding: 13px 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  min-width: 0;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+input {
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  border: 1px solid rgba(0, 255, 157, 0.18);
+}
+
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.18);
+  background: rgba(0, 30, 18, 0.6);
+}
+
+input::placeholder { color: var(--text-dim); }
+input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+button {
+  background: linear-gradient(135deg, #00ff9d, #00b36b);
+  color: #001a0f;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none;
+  transform-origin: center center;
+}
+
+button:hover:not(:disabled) {
+  transform: scale(1.04);
+}
+
+button:active:not(:disabled) { transform: scale(0.96); }
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.danger {
+  background: linear-gradient(135deg, #ff4d6d, #c9184a);
+  color: #fff;
+  box-shadow: none;
+}
+
+.secondary {
+  background: linear-gradient(135deg, #00b36b, #007a4d);
+  color: #fff;
+  box-shadow: none;
+}
+
+.controls {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  flex-shrink: 0;
+  padding: 4px 2px;
+  overflow: visible;
+}
+
+.controls button {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--accent);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#roomStatus, #onlineStatus, #lockStatus, #autoDeleteStatus {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 255, 157, 0.15);
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 255, 157, 0.1);
+  scroll-behavior: smooth;
+  min-height: 0;
+}
+
+#chat::-webkit-scrollbar { width: 5px; }
+#chat::-webkit-scrollbar-thumb { background: rgba(0, 255, 157, 0.4); border-radius: 20px; }
+
+.empty {
+  text-align: center;
+  color: var(--text-dim);
+  margin-top: 30px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.msg {
+  max-width: 75%;
+  padding: 11px 14px;
+  margin: 8px 0;
+  border-radius: 14px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  background: rgba(0, 40, 25, 0.6);
+  border: 1px solid rgba(0, 255, 157, 0.12);
+  animation: msgIn 0.25s ease;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.myMsg {
+  margin-left: auto;
+  background: linear-gradient(135deg, #00ff9d, #00a86b);
+  color: #001a0f;
+  border: none;
+}
+
+.name {
+  font-size: 12px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.myMsg .name { color: #002211; }
+
+.time {
+  display: block;
+  font-size: 10px;
+  opacity: 0.7;
+  margin-top: 5px;
+  text-align: right;
+}
+
+#typingStatus {
+  min-height: 20px;
+  margin: 6px 0 4px;
+  font-size: 13px;
+  color: var(--warn);
+  flex-shrink: 0;
+}
+
+.emoji-bar {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.emoji-bar button {
+  width: auto;
+  min-width: 42px;
+  padding: 7px 10px;
+  font-size: 18px;
+  background: rgba(0, 0, 0, 0.3);
+  color: white;
+  flex: 0 0 auto;
+  box-shadow: none;
+}
+
+.emoji-bar button:hover {
+  background: rgba(0, 255, 157, 0.2);
+  transform: scale(1.12);
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 8, 4, 0.8);
+  backdrop-filter: blur(8px);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal.show { display: flex !important; }
+
+.modalBox {
+  width: 92%;
+  max-width: 400px;
+  background: linear-gradient(160deg, rgba(0, 40, 25, 0.95), rgba(0, 20, 12, 0.97));
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  padding: 26px;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modalBox h3 {
+  margin: 0 0 10px;
+  color: var(--accent);
+  text-align: center;
+  font-size: 20px;
+  text-shadow: 0 0 15px rgba(0, 255, 157, 0.4);
+}
+
+.modalBox p {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+.modalBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+#chatView {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.admin-panel {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 255, 157, 0.15);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-card .num {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+  text-shadow: 0 0 15px rgba(0, 255, 157, 0.4);
+}
+
+.stat-card .label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.token-list {
+  flex: 1;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 14px;
+  border: 1px solid rgba(0, 255, 157, 0.1);
+  padding: 10px;
+}
+
+.token-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: rgba(0, 30, 18, 0.5);
+  border-radius: 10px;
+  border: 1px solid rgba(0, 255, 157, 0.1);
+  font-size: 13px;
+  gap: 8px;
+}
+
+.token-item .token-name {
+  font-weight: 600;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+.token-item .meta {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#statusMsg {
+  text-align: center;
+  font-size: 13px;
+  color: var(--warn);
+  min-height: 18px;
+  margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+  body { padding: 6px; align-items: stretch; }
+  .box {
+    width: 100%;
+    height: calc(100dvh - 12px);
+    padding: 14px;
+    border-radius: 16px;
+  }
+  h2 { font-size: 20px; }
+  .top, .bottom { grid-template-columns: 1fr; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 6px; }
+  input, button { width: 100%; font-size: 16px; padding: 12px; }
+  .controls button { padding: 9px 8px; font-size: 13px; }
+  .msg { max-width: 90%; }
+}
+</style>
+</head>
+
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="box" id="mainBox">
+  <div id="chatView">
+    <div class="header">
+      <h2>🔒 PRIVATE CHAT</h2>
+      <span class="joined-badge" id="joinedBadge">Joined</span>
+    </div>
+
+    <div class="top">
+      <input id="name" placeholder="Your unique name" maxlength="20" autocomplete="name">
+      <input id="token" placeholder="Secret room token" maxlength="40" autocomplete="off">
+      <button id="joinBtn">Join Room</button>
+    </div>
+
+    <div id="statusMsg"></div>
+
+    <div class="controls" id="controls">
+      <button class="secondary" id="lockBtn">🔒 Lock</button>
+      <button class="secondary" id="openBtn">🔓 Open</button>
+      <button class="danger" id="resetBtn">🗑 Reset</button>
+      <button class="danger" id="exitBtn">🚪 Exit</button>
+    </div>
+
+    <div class="info">
+      <div id="roomStatus">Not joined</div>
+      <div id="lockStatus">Room: —</div>
+      <div id="onlineStatus">Online: 0</div>
+      <div id="autoDeleteStatus">Auto-delete: 24h</div>
+    </div>
+
+    <div id="chat">
+      <div class="empty">
+        <h1>HELLO USER</h1>
+      </div>
+    </div>
+
+    <div id="typingStatus"></div>
+
+    <div class="emoji-bar" id="emojiBar">
+      <button data-emoji="😀">😀</button>
+      <button data-emoji="😁">😁</button>
+      <button data-emoji="😂">😂</button>
+      <button data-emoji="🤣">🤣</button>
+      <button data-emoji="😊">😊</button>
+      <button data-emoji="😍">😍</button>
+      <button data-emoji="😘">😘</button>
+      <button data-emoji="😎">😎</button>
+      <button data-emoji="🤔">🤔</button>
+      <button data-emoji="😴">😴</button>
+      <button data-emoji="😭">😭</button>
+      <button data-emoji="😡">😡</button>
+      <button data-emoji="🥳">🥳</button>
+      <button data-emoji="🤩">🤩</button>
+      <button data-emoji="👍">👍</button>
+      <button data-emoji="❤️">❤️</button>
+      <button data-emoji="🔥">🔥</button>
+      <button data-emoji="🙏">🙏</button>
+      <button data-emoji="🏀">🏀</button>
+
+    </div>
+
+    <div class="bottom">
+      <input id="message" placeholder="Type encrypted message..." maxlength="500" autocomplete="off" disabled>
+      <button id="sendBtn" disabled>➤ Send</button>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="adminView">
+    <div class="admin-header">
+      <h2 style="font-size:20px;margin:0">🛡 Admin Panel</h2>
+      <button id="exitAdminBtn" style="padding:8px 14px;font-size:13px">← Back</button>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="num" id="adminRoomCount">0</div>
+        <div class="label">Active Rooms</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="adminOnlineTotal">0</div>
+        <div class="label">Total Online</div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:var(--text-dim)">Room Tokens</div>
+    <div class="token-list" id="tokenList">
+      <div class="empty" style="margin-top:16px">Loading...</div>
+    </div>
+
+    <div class="admin-actions">
+      <button id="refreshAdminBtn" style="flex:1">🔄 Refresh</button>
+      <button class="danger" id="clearAllBtn" style="flex:1">🗑 Clear All Data</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="roomChoiceModal">
+  <div class="modalBox">
+    <h3>New Room</h3>
+    <p>This token is free. Choose mode:</p>
+    <div class="modalBtns">
+      <button id="createLockedBtn">LOCK</button>
+      <button id="createOpenBtn">OPEN</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="passwordModal">
+  <div class="modalBox">
+    <h3 id="passwordTitle">Room Password</h3>
+    <input type="password" id="roomPassword" placeholder="Enter password (min 4 chars)" autocomplete="off">
+    <div class="modalBtns">
+      <button id="submitPassBtn">OK</button>
+      <button class="danger" id="cancelPassBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="adminPassModal">
+  <div class="modalBox">
+    <h3>Admin Access</h3>
+    <p>Enter admin password</p>
+    <input type="password" id="adminPassword" placeholder="Password" autocomplete="off">
+    <div class="modalBtns">
+      <button id="submitAdminBtn">Enter</button>
+      <button class="danger" id="cancelAdminBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getDatabase, ref, push, onValue, onDisconnect,
+  set, remove, get, update, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA5NxG9giJAGwRRCFqeBxRu8MUwE3E0C0o",
+  authDomain: "tokenchat-f3da8.firebaseapp.com",
+  databaseURL: "https://tokenchat-f3da8-default-rtdb.firebaseio.com",
+  projectId: "tokenchat-f3da8",
+  storageBucket: "tokenchat-f3da8.appspot.com",
+  messagingSenderId: "501565300058",
+  appId: "1:501565300058:web:816dd41819e2b03b692763"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ---- Firebase connection health ----
+let firebaseConnected = false;
+let firebaseEverConnected = false;
+
+onValue(ref(db, ".info/connected"), (snap) => {
+  firebaseConnected = snap.val() === true;
+  if (firebaseConnected) {
+    firebaseEverConnected = true;
+    // clear transient offline status if user isn't mid-join
+    const el = document.getElementById("statusMsg");
+    if (el && el.textContent && el.textContent.toLowerCase().includes("offline")) {
+      showStatus(isJoined ? "Reconnected ✓" : "READY TO JOIN");
+    }
+  } else if (firebaseEverConnected) {
+    showStatus("Firebase offline – reconnecting…", true);
+  }
+});
+
+/** get() with timeout so join never hangs forever */
+function getWithTimeout(dbRef, ms = 8000) {
+  return Promise.race([
+    get(dbRef),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), ms)
+    ),
+  ]);
+}
+
+const AUTO_DELETE_MS = 24 * 60 * 60 * 1000;
+const ADMIN_PASSWORD = "admin";
+
+let currentToken = "";
+let cryptoKey = null;
+let myName = "";
+let userId = "";
+let typingTimer = null;
+let roomResetTimer = null;
+let countdownTimer = null;
+let pendingPasswordAction = "";
+let isJoined = false;
+let unsubOnline = null;
+let unsubTyping = null;
+let unsubMessages = null;
+let joining = false;
+let sending = false;
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function showStatus(msg, isError = false) {
+  const el = document.getElementById("statusMsg");
+  el.textContent = msg || "";
+  el.style.color = isError ? "#ff4d6d" : "#ffd166";
+}
+
+function friendlyError(err, fallback = "Something went wrong") {
+  if (!err) return fallback;
+  const msg = (err.message || String(err)).toLowerCase();
+  if (msg.includes("timeout")) {
+    return "Server took too long. Check internet and try again.";
+  }
+  if (msg.includes("network") || msg.includes("fetch") || msg.includes("offline")) {
+    return "Network error. Check your internet connection.";
+  }
+  if (msg.includes("permission") || msg.includes("denied")) {
+    return "Permission denied. You may not have access.";
+  }
+  return fallback;
+}
+
+function showModal(id) {
+  document.getElementById(id).classList.add("show");
+}
+function hideModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+async function sha256(text) {
+  const hash = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function getKeyFromSecret(secret) {
+  const hash = await crypto.subtle.digest("SHA-256", encoder.encode(secret));
+  return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+function bufferToBase64(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)));
+}
+
+function base64ToBuffer(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function encryptText(text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cryptoKey, encoder.encode(text));
+  return { iv: bufferToBase64(iv), text: bufferToBase64(encrypted) };
+}
+
+async function decryptText(encryptedText, ivText) {
+  try {
+    const decrypted = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: new Uint8Array(base64ToBuffer(ivText)) },
+      cryptoKey,
+      base64ToBuffer(encryptedText)
+    );
+    return decoder.decode(decrypted);
+  } catch {
+    return "[Cannot decrypt]";
+  }
+}
+
+function cleanToken(token) {
+  return token.replace(/\s+/g, "").replace(/[.#$/[\]]/g, "_");
+}
+
+function createUserId() {
+  return "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+}
+
+function getTimeText(ts) {
+  if (!ts) return "";
+  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function formatRemaining(ms) {
+  if (ms <= 0) return "resetting soon";
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m left` : `${m}m left`;
+}
+
+function updateAutoDeleteText(expiresAt) {
+  const el = document.getElementById("autoDeleteStatus");
+  if (!expiresAt) { el.textContent = "Auto-delete: 24h"; return; }
+  el.textContent = "Auto-delete: " + formatRemaining(expiresAt - Date.now());
+}
+
+async function ensureRoomExpiry(preloadedSettings) {
+  try {
+    const settingsRef = ref(db, "rooms/" + currentToken + "/settings");
+    let s = preloadedSettings;
+    if (!s) {
+      const snap = await getWithTimeout(settingsRef, 8000);
+      if (!snap.exists()) return null;
+      s = snap.val();
+    }
+    const now = Date.now();
+    if (!s.expiresAt) {
+      const expiresAt = now + AUTO_DELETE_MS;
+      await update(settingsRef, { expiresAt });
+      updateAutoDeleteText(expiresAt);
+      return { ...s, expiresAt };
+    }
+    if (now >= s.expiresAt) {
+      await resetExpiredRoom(false);
+      return { ...s, expiresAt: now + AUTO_DELETE_MS, lastResetAt: now };
+    }
+    updateAutoDeleteText(s.expiresAt);
+    return s;
+  } catch (e) {
+    console.warn(e);
+    return preloadedSettings || null;
+  }
+}
+
+async function resetExpiredRoom(showAlert = true) {
+  if (!currentToken) return;
+  const now = Date.now();
+  try {
+    await remove(ref(db, "rooms/" + currentToken + "/messages"));
+    await remove(ref(db, "rooms/" + currentToken + "/typing"));
+    await update(ref(db, "rooms/" + currentToken + "/settings"), {
+      lastResetAt: now,
+      expiresAt: now + AUTO_DELETE_MS
+    });
+    updateAutoDeleteText(now + AUTO_DELETE_MS);
+    if (showAlert) showStatus("Room reset. Messages deleted. New 24h timer started.");
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Reset failed"), true);
+  }
+}
+
+let cachedExpiresAt = null;
+
+function startAutoResetWatcher(expiresAt) {
+  clearInterval(roomResetTimer);
+  clearInterval(countdownTimer);
+  cachedExpiresAt = expiresAt || null;
+  if (cachedExpiresAt) updateAutoDeleteText(cachedExpiresAt);
+
+  roomResetTimer = setInterval(() => {
+    if (!currentToken) return;
+    ensureRoomExpiry().then(s => {
+      if (s && s.expiresAt) cachedExpiresAt = s.expiresAt;
+    });
+  }, 60000);
+
+  countdownTimer = setInterval(() => {
+    if (!currentToken || !cachedExpiresAt) return;
+    updateAutoDeleteText(cachedExpiresAt);
+  }, 15000);
+}
+
+async function isNameAvailable(name) {
+  if (!currentToken) return true;
+  try {
+    const snap = await getWithTimeout(ref(db, "rooms/" + currentToken + "/online"), 6000);
+    if (!snap.exists()) return true;
+    const users = snap.val() || {};
+    const lower = name.toLowerCase();
+    for (const id of Object.keys(users)) {
+      if (id === userId) continue;
+      if ((users[id].name || "").toLowerCase() === lower) return false;
+    }
+    return true;
+  } catch {
+    // On timeout/network error, allow join rather than blocking forever
+    return true;
+  }
+}
+
+function setJoinedUI(joined) {
+  isJoined = joined;
+  const joinBtn = document.getElementById("joinBtn");
+  const nameEl = document.getElementById("name");
+  const tokenEl = document.getElementById("token");
+  const msgEl = document.getElementById("message");
+  const sendBtn = document.getElementById("sendBtn");
+  const badge = document.getElementById("joinedBadge");
+  const controls = document.getElementById("controls");
+
+  if (joined) {
+    joinBtn.textContent = "Joined ✓";
+    joinBtn.disabled = true;
+    nameEl.disabled = true;
+    tokenEl.disabled = true;
+    msgEl.disabled = false;
+    sendBtn.disabled = false;
+    badge.style.display = "inline-block";
+    if (controls) controls.style.display = "grid";
+  } else {
+    joinBtn.textContent = "Join Room";
+    joinBtn.disabled = false;
+    nameEl.disabled = false;
+    tokenEl.disabled = false;
+    msgEl.disabled = true;
+    sendBtn.disabled = true;
+    badge.style.display = "none";
+    if (controls) controls.style.display = "none";
+  }
+}
+
+function cleanupListeners() {
+  if (typeof unsubOnline === "function") { unsubOnline(); unsubOnline = null; }
+  if (typeof unsubTyping === "function") { unsubTyping(); unsubTyping = null; }
+  if (typeof unsubMessages === "function") { unsubMessages(); unsubMessages = null; }
+  if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+  if (roomResetTimer) { clearInterval(roomResetTimer); roomResetTimer = null; }
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+}
+
+async function exitRoom() {
+  if (!isJoined) return;
+  try {
+    stopTyping();
+    if (currentToken && userId) {
+      try {
+        await remove(ref(db, "rooms/" + currentToken + "/online/" + userId));
+      } catch (e) {
+        console.warn("Could not remove online presence:", e);
+      }
+    }
+  } finally {
+    cleanupListeners();
+    cryptoKey = null;
+    myName = "";
+    userId = "";
+    currentToken = "";
+    pendingPasswordAction = "";
+    joining = false;
+    sending = false;
+    cachedExpiresAt = null;
+    setJoinedUI(false);
+    document.getElementById("roomStatus").textContent = "Not joined";
+    document.getElementById("lockStatus").textContent = "Room: —";
+    document.getElementById("onlineStatus").textContent = "Online: 0";
+    document.getElementById("autoDeleteStatus").textContent = "Auto-delete: 24h";
+    document.getElementById("typingStatus").textContent = "";
+    document.getElementById("chat").innerHTML = `
+      <div class="empty">
+        <b>How to create / join a chat:</b><br><br>
+        1. Type any name (must be unique in the room)<br>
+        2. Type any secret token (example: <code>friends123</code>)<br>
+        3. Press <b>Join Room</b><br>
+        4. If the token is new → choose Open or Lock<br><br>
+        <span style="opacity:0.7">Admin: use token <b>admin</b> + password <b>admin</b></span>
+      </div>`;
+    document.getElementById("message").value = "";
+    showStatus("Left the room");
+  }
+}
+
+async function joinChat() {
+  if (isJoined) {
+    showStatus("Already joined. Press Exit to leave first.", true);
+    return;
+  }
+  if (joining) {
+    showStatus("Still connecting… please wait", true);
+    return;
+  }
+
+  const nameInput = document.getElementById("name").value.trim();
+  const tokenInput = document.getElementById("token").value.trim();
+
+  if (!nameInput) { showStatus("Enter your name", true); return; }
+  if (nameInput.length < 2) { showStatus("Name too short (min 2 characters)", true); return; }
+  if (nameInput.length > 20) { showStatus("Name too long (max 20 characters)", true); return; }
+  if (!tokenInput) { showStatus("Enter a secret room token", true); return; }
+  if (tokenInput.length < 2) { showStatus("Token too short", true); return; }
+
+  showStatus("Connecting…");
+  joining = true;
+
+  if (tokenInput.toLowerCase() === "admin") {
+    joining = false;
+    showStatus("");
+    document.getElementById("adminPassword").value = "";
+    showModal("adminPassModal");
+    return;
+  }
+
+  myName = nameInput;
+  currentToken = cleanToken(tokenInput);
+  userId = createUserId();
+
+  try {
+    if (!firebaseConnected && firebaseEverConnected) {
+      showStatus("Firebase is offline. Wait a moment and try again.", true);
+      joining = false;
+      return;
+    }
+
+    // Parallel: name check + room settings (with timeout)
+    const [available, settingsSnap] = await Promise.all([
+      isNameAvailable(myName),
+      getWithTimeout(ref(db, "rooms/" + currentToken + "/settings"), 8000)
+    ]);
+
+    if (!available) {
+      showStatus(`Name "${myName}" is already taken in this room`, true);
+      currentToken = "";
+      userId = "";
+      joining = false;
+      return;
+    }
+
+    if (!settingsSnap.exists()) {
+      joining = false;
+      showStatus("");
+      showModal("roomChoiceModal");
+      return;
+    }
+
+    const settings = settingsSnap.val();
+    if (settings.locked) {
+      joining = false;
+      pendingPasswordAction = "join";
+      document.getElementById("passwordTitle").textContent = "Enter Room Password";
+      document.getElementById("roomPassword").value = "";
+      showStatus("");
+      showModal("passwordModal");
+    } else {
+      await enterRoom("", settings);
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus(friendlyError(err, "Join failed. Check internet connection."), true);
+    currentToken = "";
+    userId = "";
+    joining = false;
+  }
+}
+
+async function createOpenRoom() {
+  try {
+    showStatus("Creating open room…");
+    joining = true;
+    const now = Date.now();
+    const settings = {
+      locked: false,
+      passwordHash: "",
+      createdAt: serverTimestamp(),
+      expiresAt: now + AUTO_DELETE_MS,
+      lastResetAt: now
+    };
+    await set(ref(db, "rooms/" + currentToken + "/settings"), settings);
+    hideModal("roomChoiceModal");
+    await enterRoom("", settings);
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Failed to create open room"), true);
+  } finally {
+    joining = false;
+  }
+}
+
+function createLockedRoom() {
+  hideModal("roomChoiceModal");
+  pendingPasswordAction = "createLock";
+  document.getElementById("passwordTitle").textContent = "Create Room Password";
+  document.getElementById("roomPassword").value = "";
+  showModal("passwordModal");
+}
+
+async function submitPassword() {
+  const password = document.getElementById("roomPassword").value.trim();
+  if (password.length < 4) {
+    showStatus("Password must be at least 4 characters", true);
+    return;
+  }
+
+  try {
+    const hash = await sha256(password);
+
+    if (pendingPasswordAction === "createLock") {
+      const now = Date.now();
+      const settings = {
+        locked: true,
+        passwordHash: hash,
+        createdAt: serverTimestamp(),
+        expiresAt: now + AUTO_DELETE_MS,
+        lastResetAt: now
+      };
+      await set(ref(db, "rooms/" + currentToken + "/settings"), settings);
+      hideModal("passwordModal");
+      await enterRoom(password, settings);
+      return;
+    }
+
+    if (pendingPasswordAction === "join") {
+      const [snap, available] = await Promise.all([
+        getWithTimeout(ref(db, "rooms/" + currentToken + "/settings"), 8000),
+        isNameAvailable(myName)
+      ]);
+      const settings = snap.val();
+      if (!settings || settings.passwordHash !== hash) {
+        showStatus("Wrong password", true);
+        return;
+      }
+      if (!available) {
+        showStatus(`Name "${myName}" is already taken`, true);
+        hideModal("passwordModal");
+        return;
+      }
+      hideModal("passwordModal");
+      await enterRoom(password, settings);
+      return;
+    }
+
+    if (pendingPasswordAction === "lockExisting") {
+      await update(ref(db, "rooms/" + currentToken + "/settings"), {
+        locked: true,
+        passwordHash: hash
+      });
+      hideModal("passwordModal");
+      cryptoKey = await getKeyFromSecret(currentToken + "::" + password);
+      document.getElementById("lockStatus").textContent = "Status: Locked";
+      showStatus("Room locked ✓");
+    }
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Action failed. Try again."), true);
+  }
+}
+
+async function enterRoom(password, preloadedSettings) {
+  try {
+    showStatus("Entering room…");
+    cleanupListeners();
+
+    // Crypto key derivation is local/fast — run in parallel with expiry if needed
+    const secret = password ? currentToken + "::" + password : currentToken;
+    const keyPromise = getKeyFromSecret(secret);
+
+    let settings = preloadedSettings || null;
+    const now = Date.now();
+    const needsExpiryWork = !settings || !settings.expiresAt || now >= settings.expiresAt;
+
+    // Only await expiry when room is expired or missing expiresAt
+    if (needsExpiryWork) {
+      settings = await ensureRoomExpiry(settings);
+    } else {
+      updateAutoDeleteText(settings.expiresAt);
+      // refresh expiry in background — don't block join
+      ensureRoomExpiry(settings).then(s => {
+        if (s && s.expiresAt) cachedExpiresAt = s.expiresAt;
+      }).catch(() => {});
+    }
+
+    cryptoKey = await keyPromise;
+
+    document.getElementById("roomStatus").textContent = "Room: " + currentToken;
+    document.getElementById("chat").innerHTML = "";
+    document.getElementById("lockStatus").textContent =
+      (settings && settings.locked) ? "Status: Locked" : "Status: Open";
+
+    // UI first so room feels instant
+    setJoinedUI(true);
+    joining = false;
+    showStatus("Connected ✓");
+
+    // Listeners after UI — messages stream in right away
+    setupOnlineStatus();
+    setupTypingStatus();
+    listenMessages();
+    startAutoResetWatcher(settings && settings.expiresAt);
+  } catch (e) {
+    console.error(e);
+    joining = false;
+    showStatus(friendlyError(e, "Failed to enter room"), true);
+    cleanupListeners();
+    cryptoKey = null;
+    currentToken = "";
+    userId = "";
+    setJoinedUI(false);
+  }
+}
+
+function setupOnlineStatus() {
+  const userRef = ref(db, "rooms/" + currentToken + "/online/" + userId);
+  set(userRef, { name: myName, joinedAt: serverTimestamp() }).catch(e => {
+    console.warn("Online presence failed:", e);
+  });
+  onDisconnect(userRef).remove();
+  unsubOnline = onValue(ref(db, "rooms/" + currentToken + "/online"), (snap) => {
+    if (!isJoined) return;
+    const users = snap.val() || {};
+    document.getElementById("onlineStatus").textContent = "Online: " + Object.keys(users).length;
+  }, (err) => {
+    console.error("Online listener error:", err);
+    showStatus(friendlyError(err, "Lost online status connection"), true);
+  });
+}
+
+function setupTypingStatus() {
+  unsubTyping = onValue(ref(db, "rooms/" + currentToken + "/typing"), (snap) => {
+    if (!isJoined) return;
+    const typing = snap.val() || {};
+    const names = [];
+    Object.keys(typing).forEach(id => {
+      if (id !== userId && typing[id].typing) names.push(typing[id].name);
+    });
+    document.getElementById("typingStatus").textContent =
+      names.length ? names.join(", ") + " is typing…" : "";
+  });
+}
+
+function listenMessages() {
+  unsubMessages = onValue(ref(db, "rooms/" + currentToken + "/messages"), async (snap) => {
+    if (!isJoined) return;
+    const box = document.getElementById("chat");
+    box.innerHTML = "";
+    const msgs = snap.val() || {};
+    const list = Object.values(msgs);
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">No messages yet. Start chatting!</div>';
+      return;
+    }
+    list.sort((a, b) => (a.time || 0) - (b.time || 0));
+    for (const item of list) {
+      const text = await decryptText(item.text, item.iv);
+      const div = document.createElement("div");
+      div.className = "msg" + (item.senderId === userId ? " myMsg" : "");
+      const safeName = String(item.name || "Anon").replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+      const safeText = String(text).replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+      div.innerHTML = `
+        <span class="name">${safeName}</span>
+        <span>${safeText}</span>
+        <span class="time">${getTimeText(item.time)}</span>
+      `;
+      box.appendChild(div);
+    }
+    box.scrollTop = box.scrollHeight;
+  }, (err) => {
+    console.error("Messages listener error:", err);
+    showStatus(friendlyError(err, "Lost message connection"), true);
+  });
+}
+
+async function sendMessage() {
+  if (sending) return;
+
+  const input = document.getElementById("message");
+  const sendBtn = document.getElementById("sendBtn");
+  const text = input.value.trim();
+
+  if (!isJoined || !cryptoKey) {
+    showStatus("Join a room first", true);
+    return;
+  }
+  if (!text) {
+    showStatus("Type a message first", true);
+    return;
+  }
+  if (text.length > 500) {
+    showStatus("Message too long (max 500 characters)", true);
+    return;
+  }
+
+  sending = true;
+  input.value = "";
+  input.disabled = true;
+  if (sendBtn) sendBtn.disabled = true;
+  stopTyping();
+
+  try {
+    await ensureRoomExpiry();
+    const enc = await encryptText(text);
+    await push(ref(db, "rooms/" + currentToken + "/messages"), {
+      senderId: userId,
+      name: myName,
+      text: enc.text,
+      iv: enc.iv,
+      encrypted: true,
+      time: Date.now()
+    });
+    showStatus("");
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Failed to send message"), true);
+    // restore text so user can retry
+    if (!input.value) input.value = text;
+  } finally {
+    sending = false;
+    if (isJoined) {
+      input.disabled = false;
+      if (sendBtn) sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+}
+
+function sendTyping() {
+  if (!currentToken || !userId || !isJoined) return;
+  set(ref(db, "rooms/" + currentToken + "/typing/" + userId), { name: myName, typing: true });
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(stopTyping, 1200);
+}
+
+function stopTyping() {
+  if (!currentToken || !userId) return;
+  remove(ref(db, "rooms/" + currentToken + "/typing/" + userId));
+}
+
+function openAdminPanel() {
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("adminView").style.display = "flex";
+  refreshAdmin();
+}
+
+function exitAdmin() {
+  document.getElementById("adminView").style.display = "none";
+  document.getElementById("chatView").style.display = "flex";
+  document.getElementById("token").value = "";
+  showStatus("");
+}
+
+async function refreshAdmin() {
+  const listEl = document.getElementById("tokenList");
+  listEl.innerHTML = '<div class="empty" style="margin-top:16px">Loading...</div>';
+  try {
+    const snap = await getWithTimeout(ref(db, "rooms"), 10000);
+    const rooms = snap.val() || {};
+    const tokens = Object.keys(rooms);
+    document.getElementById("adminRoomCount").textContent = tokens.length;
+
+    let totalOnline = 0;
+    const items = [];
+    for (const token of tokens) {
+      const room = rooms[token] || {};
+      const online = room.online ? Object.keys(room.online).length : 0;
+      totalOnline += online;
+      const locked = room.settings?.locked ? "🔒 Locked" : "🔓 Open";
+      const msgs = room.messages ? Object.keys(room.messages).length : 0;
+      items.push(`
+        <div class="token-item">
+          <div>
+            <div class="token-name">${token}</div>
+            <div class="meta">${locked} · ${online} online · ${msgs} msgs</div>
+          </div>
+          <button class="danger" style="padding:6px 10px;font-size:12px" data-del="${token}">Delete</button>
+        </div>
+      `);
+    }
+    document.getElementById("adminOnlineTotal").textContent = totalOnline;
+    listEl.innerHTML = items.length ? items.join("") : '<div class="empty" style="margin-top:16px">No rooms</div>';
+
+    listEl.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = async () => {
+        if (!confirm(`Delete room "${btn.dataset.del}"?`)) return;
+        await remove(ref(db, "rooms/" + btn.dataset.del));
+        refreshAdmin();
+      };
+    });
+  } catch (e) {
+    console.error(e);
+    listEl.innerHTML = '<div class="empty" style="margin-top:16px;color:#ff4d6d">Failed to load</div>';
+  }
+}
+
+async function clearAllRooms() {
+  if (!confirm("⚠️ CLEAR ALL chat data? This cannot be undone.")) return;
+  if (!confirm("Are you 100% sure?")) return;
+  try {
+    await remove(ref(db, "rooms"));
+    showStatus("All data cleared");
+    refreshAdmin();
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Clear failed"), true);
+  }
+}
+
+document.getElementById("joinBtn").addEventListener("click", joinChat);
+document.getElementById("sendBtn").addEventListener("click", sendMessage);
+document.getElementById("createOpenBtn").addEventListener("click", createOpenRoom);
+document.getElementById("createLockedBtn").addEventListener("click", createLockedRoom);
+document.getElementById("submitPassBtn").addEventListener("click", submitPassword);
+document.getElementById("cancelPassBtn").addEventListener("click", () => {
+  hideModal("passwordModal");
+  const wasJoinOrCreate = pendingPasswordAction === "join" || pendingPasswordAction === "createLock";
+  pendingPasswordAction = "";
+  joining = false;
+  if (wasJoinOrCreate && !isJoined) {
+    currentToken = "";
+    userId = "";
+    myName = "";
+  }
+  showStatus("");
+});
+document.getElementById("submitAdminBtn").addEventListener("click", () => {
+  const pass = document.getElementById("adminPassword").value.trim();
+  if (pass !== ADMIN_PASSWORD) {
+    showStatus("Wrong admin password", true);
+    return;
+  }
+  hideModal("adminPassModal");
+  openAdminPanel();
+});
+document.getElementById("cancelAdminBtn").addEventListener("click", () => {
+  hideModal("adminPassModal");
+  showStatus("");
+});
+document.getElementById("exitAdminBtn").addEventListener("click", exitAdmin);
+document.getElementById("refreshAdminBtn").addEventListener("click", refreshAdmin);
+document.getElementById("clearAllBtn").addEventListener("click", clearAllRooms);
+
+document.getElementById("lockBtn").addEventListener("click", () => {
+  if (!isJoined || !currentToken) {
+    showStatus("Join a room first", true);
+    return;
+  }
+  pendingPasswordAction = "lockExisting";
+  document.getElementById("passwordTitle").textContent = "Set Lock Password";
+  document.getElementById("roomPassword").value = "";
+  showModal("passwordModal");
+});
+document.getElementById("openBtn").addEventListener("click", async () => {
+  if (!isJoined || !currentToken) {
+    showStatus("Join a room first", true);
+    return;
+  }
+  if (!confirm("Open this room? Anyone with the token can join without password.")) return;
+  try {
+    await update(ref(db, "rooms/" + currentToken + "/settings"), { locked: false, passwordHash: "" });
+    cryptoKey = await getKeyFromSecret(currentToken);
+    document.getElementById("lockStatus").textContent = "Status: Open";
+    showStatus("Room opened ✓");
+  } catch (e) {
+    console.error(e);
+    showStatus(friendlyError(e, "Failed to open room"), true);
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if (!isJoined || !currentToken) {
+    showStatus("Join a room first", true);
+    return;
+  }
+  if (!confirm("Reset this room? All messages will be deleted.")) return;
+  await resetExpiredRoom(true);
+});
+document.getElementById("exitBtn").addEventListener("click", async () => {
+  if (!isJoined) {
+    showStatus("You are not in a room", true);
+    return;
+  }
+  if (!confirm("Leave this room?")) return;
+  await exitRoom();
+});
+
+document.getElementById("message").addEventListener("input", sendTyping);
+document.getElementById("message").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
+});
+document.getElementById("roomPassword").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submitPassword(); }
+});
+document.getElementById("adminPassword").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("submitAdminBtn").click();
+  }
+});
+
+document.getElementById("emojiBar").addEventListener("click", e => {
+  const btn = e.target.closest("[data-emoji]");
+  if (!btn) return;
+  const input = document.getElementById("message");
+  if (input.disabled) return;
+  input.value += btn.dataset.emoji;
+  input.focus();
+  sendTyping();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (!currentToken || !userId) return;
+  remove(ref(db, "rooms/" + currentToken + "/online/" + userId));
+  remove(ref(db, "rooms/" + currentToken + "/typing/" + userId));
+});
+
+showStatus("READY TO JOIN");
+</script>
+</body>
+</html>

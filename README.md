@@ -1,154 +1,94 @@
-# 🔒 PRIVATE CHAT
+# 🔒 PRIVATE CHAT v2.1
 
-A secure real-time private chat application built with **HTML, CSS, JavaScript, Firebase Realtime Database, and AES-GCM Encryption**.
-
-Users can create private rooms using secret tokens, exchange encrypted messages, lock conversations with passwords, monitor online users, and automatically delete chat history after 24 hours.
+Secure real-time private chat with **AES-GCM encryption**, unique name enforcement, modern **liquid glass UI**, Node.js backend, and a built-in **Admin Panel**.
 
 ---
 
-## ✨ Features
+## ✨ What’s Fixed / New (v2.1)
 
-### 🔐 End-to-End Encryption
+### Join & Reliability
+- Join flow fully fixed and made robust (try/catch everywhere)
+- Name uniqueness check no longer blocks new rooms
+- Double-join prevented
+- Same name cannot be used by two online users in one room
+- Join button + name/token fields lock after successful join
 
-* AES-GCM encryption for all messages
-* Messages are encrypted before storage
-* Only users with the correct room credentials can decrypt messages
+### Admin Panel (NEW)
+1. Enter any name + token **`admin`**
+2. Enter password **`admin`**
+3. View:
+   - Total rooms (tokens) created
+   - Total online users
+   - Full list of every room token + locked status + online count + message count
+4. Actions:
+   - Delete individual rooms
+   - **Clear All Chat Data** (wipes every room)
 
-### 🏠 Private Token Rooms
+### UI – Modern Liquid Glass
+- Soft floating gradient orbs
+- High-quality frosted glass container
+- Cyan ↔ purple interactive color palette
+- Smooth message animations
+- Better mobile responsiveness
 
-* Create unique chat rooms using secret tokens
-* Join existing rooms instantly
-* No account registration required
-
-### 🔒 Password Protected Rooms
-
-* Lock rooms with custom passwords
-* Restrict unauthorized access
-* Open or lock rooms anytime
-
-### ⚡ Real-Time Messaging
-
-* Instant message delivery
-* Firebase Realtime Database synchronization
-* Live updates without page refresh
-
-### 👥 Online User Tracking
-
-* See how many users are currently online
-* Automatic user disconnect detection
-
-### ✍️ Typing Indicator
-
-* Displays when another user is typing
-* Real-time typing status updates
-
-### 😀 Emoji Support
-
-* Built-in emoji panel
-* Quick emoji insertion
-
-### 🗑 Auto Delete System
-
-* Automatic database reset every 24 hours
-* Messages are permanently removed
-* Privacy-focused design
-
-### 📱 Responsive Design
-
-* Mobile-friendly interface
-* Tablet and desktop support
-* Modern glassmorphism UI
+### Backend
+- Express + Helmet + rate limiting + CORS
+- `/api/health` endpoint
 
 ---
 
-## 🛠 Technologies Used
+## 🚀 Features
 
-* HTML5
-* CSS3
-* JavaScript (ES6 Modules)
-* Firebase Realtime Database
-* Firebase Hosting Ready
-* Web Crypto API
-* AES-GCM Encryption
+- End-to-end AES-GCM encryption
+- Private token rooms (no account needed)
+- Optional password-locked rooms
+- Real-time messaging (Firebase Realtime Database)
+- Online count + typing indicator
+- Emoji bar
+- Auto-delete after 24 hours
+- Admin dashboard
 
 ---
 
-## 📂 Project Structure
+## 📂 Structure
 
 ```text
 PRIVATE-CHAT/
-│
-├── index.html
-├── lock.png
+├── package.json
+├── server.js
+├── public/
+│   ├── index.html
+│   └── lock.png
 └── README.md
 ```
 
 ---
 
-## 🚀 How It Works
+## 🛠 Run
 
-1. Enter your name
-2. Enter a secret room token
-3. Create or join a room
-4. Optionally protect the room with a password
-5. Start sending encrypted messages
-6. Messages are stored securely in Firebase
-7. All chat data automatically resets after 24 hours
-
----
-
-## 🔧 Firebase Configuration
-
-Replace the Firebase configuration with your own project credentials:
-
-```javascript
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "YOUR_DATABASE_URL",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
+```bash
+cd private-chat-fixed
+npm install
+npm start
 ```
 
----
-
-## 🔐 Security Features
-
-* AES-GCM Message Encryption
-* SHA-256 Password Hashing
-* Private Token-Based Access
-* Password-Protected Rooms
-* Automatic Data Cleanup
-* No Plaintext Message Storage
+Open → http://localhost:3000
 
 ---
 
-## 📸 Screenshots
+## 🛡 Admin Access
 
-Add screenshots here:
-
-```text
-screenshots/
-├── home.png
-├── chat-room.png
-├── locked-room.png
-└── mobile-view.png
-```
+| Field    | Value   |
+|----------|---------|
+| Token    | `admin` |
+| Password | `admin` |
 
 ---
 
-## 🌟 Future Improvements
+## 🔐 Firebase
 
-* File Sharing
-* Voice Messages
-* Dark/Light Theme Toggle
-* Message Reactions
-* Read Receipts
-* User Profiles
-* Push Notifications
+The included Firebase config works out of the box.  
+For production, create your own project and replace the config inside `public/index.html`.
 
 ---
 
@@ -156,20 +96,9 @@ screenshots/
 
 **Sayan Mahalanabish**
 
-Technology Enthusiast | Web Developer | Programmer
-
-GitHub: https://github.com/sayan08880
-
-Portfolio: https://sayan08880.github.io/PORTFOLIO/
-
-LinkedIn: https://in.linkedin.com/in/sayan-mahalanabish-4278571b6
+- GitHub: https://github.com/sayan08880
+- Portfolio: https://sayan08880.github.io/PORTFOLIO/
 
 ---
 
-## 📜 License
-
-This project is open-source and available under the MIT License.
-
----
-
-⭐ If you like this project, don't forget to star the repository!
+MIT License

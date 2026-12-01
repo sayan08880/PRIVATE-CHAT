@@ -1,0 +1,29 @@
+{
+  "name": "private-chat",
+  "version": "2.0.0",
+  "description": "Secure real-time private chat with AES-GCM encryption, unique name enforcement, modern glass UI, and Node.js backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "chat",
+    "private",
+    "firebase",
+    "encryption",
+    "nodejs",
+    "glassmorphism"
+  ],
+  "author": "Sayan Mahalanabish",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
